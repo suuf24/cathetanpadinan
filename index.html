@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="jw">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Cathetan Padhinan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        /* Modern Reset & Base Styles - Javanese Jogja Theme */
+        :root {
+            --primary-bg: #fdf6e3;
+            /* Cream/Old Paper */
+            --glass-bg: rgba(255, 253, 240, 0.92);
+            /* Warm white glass */
+            --glass-border: rgba(139, 69, 19, 0.2);
+            /* Saddle Brown scent */
+            --text-color: #4b3621;
+            /* Dark Wood */
+            --accent-color: #b8860b;
+            /* Dark Goldenrod/Gold */
+            --secondary-color: #8b4513;
+            /* Saddle Brown */
+            --correct-color: #2e8b57;
+            /* Sea Green */
+            --wrong-color: #a52a2a;
+            /* Brown/Red */
+            --button-hover: #faebd7;
+            /* Antique White */
+            --shadow-color: rgba(75, 54, 33, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Lora', serif;
+            /* Body text */
+        }
+
+        body {
+            background-color: var(--primary-bg);
+            /* Batik Kawung-inspired CSS Pattern */
+            background-image:
+                radial-gradient(circle at 100% 50%, transparent 20%, rgba(184, 134, 11, 0.1) 21%, rgba(184, 134, 11, 0.1) 34%, transparent 35%, transparent),
+                radial-gradient(circle at 0% 50%, transparent 20%, rgba(184, 134, 11, 0.1) 21%, rgba(184, 134, 11, 0.1) 34%, transparent 35%, transparent),
+                radial-gradient(circle at 50% 100%, transparent 20%, rgba(184, 134, 11, 0.1) 21%, rgba(184, 134, 11, 0.1) 34%, transparent 35%, transparent),
+                radial-gradient(circle at 50% 0%, transparent 20%, rgba(184, 134, 11, 0.1) 21%, rgba(184, 134, 11, 0.1) 34%, transparent 35%, transparent);
+            background-size: 100px 100px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Pendopo Style Container */
+        .quiz-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow:
+                0 10px 40px var(--shadow-color),
+                inset 0 0 0 5px var(--primary-bg),
+                inset 0 0 0 7px var(--accent-color);
+            /* Double border effect */
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* Decorative Corners (Ukiran simple) */
+        .quiz-container::after,
+        .quiz-container::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .quiz-container::before {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .quiz-container::after {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--glass-border);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: rgba(184, 134, 11, 0.1);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            color: var(--secondary-color);
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Question Section */
+        .question-card {
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-weight: 500;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 1px solid var(--accent-color);
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: var(--text-color);
+            text-align: left;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            outline: none;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .option-btn:hover {
+            background: var(--button-hover);
+            transform: translateX(5px);
+            border-color: var(--secondary-color);
+        }
+
+        .option-btn.selected {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--secondary-color);
+            font-weight: bold;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+            transform: translateX(5px);
+        }
+
+        /* Navigation Buttons */
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 20px;
+        }
+
+        .btn {
+            background: var(--secondary-color);
+            color: #fdf6e3;
+            border: 1px solid var(--text-color);
+            padding: 12px 35px;
+            border-radius: 4px;
+            /* More boxy, definitive shape */
+            font-size: 1.1rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 3px 3px 0px var(--accent-color);
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 5px 5px 0px var(--accent-color);
+            background: #6d3200;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            text-align: center;
+            animation: zoomIn 0.6s ease;
+        }
+
+        .results-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px double var(--secondary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            margin: 0 auto 30px;
+            box-shadow: 0 0 20px rgba(184, 134, 11, 0.3);
+            color: var(--secondary-color);
+        }
+
+        .score-text {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        /* Review List */
+        .review-list {
+            text-align: left;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            padding-right: 10px;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 20px;
+        }
+
+        /* Custom Scrollbar */
+        .review-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .review-list::-webkit-scrollbar-track {
+            background: var(--primary-bg);
+            border-radius: 4px;
+        }
+
+        .review-list::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 4px;
+            border: 2px solid var(--primary-bg);
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.6);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .review-item.correct {
+            border-left: 4px solid var(--correct-color);
+        }
+
+        .review-item.wrong {
+            border-left: 4px solid var(--wrong-color);
+        }
+
+        .review-q {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-family: 'Playfair Display', serif;
+            color: var(--secondary-color);
+        }
+
+        .review-ans span {
+            font-weight: bold;
+        }
+
+        .text-correct {
+            color: var(--correct-color);
+        }
+
+        .text-wrong {
+            color: var(--wrong-color);
+        }
+
+        /* Navigation Grid */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .nav-box {
+            background: #fff;
+            border: 1px solid var(--accent-color);
+            border-radius: 4px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            color: var(--secondary-color);
+            position: relative;
+        }
+
+        .nav-box:hover {
+            background: var(--button-hover);
+        }
+
+        .nav-box.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--secondary-color);
+            transform: scale(1.05);
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-box.answered {
+            background: var(--secondary-color);
+            color: #fff;
+            border-color: var(--text-color);
+        }
+
+        /* Footer */
+        .app-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--glass-border);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .social-icon {
+            color: var(--secondary-color);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(184, 134, 11, 0.1);
+            text-decoration: none;
+            border: 1px solid var(--accent-color);
+        }
+
+        .social-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+        .social-icon:hover {
+            transform: translateY(-3px) rotate(10deg);
+            background: var(--secondary-color);
+            color: #fff;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+
+            .option-btn {
+                padding: 12px;
+                font-size: 1rem;
+            }
+
+            .nav-grid {
+                gap: 8px;
+            }
+
+            .score-circle {
+                width: 120px;
+                height: 120px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Main Container -->
+    <div class="quiz-container">
+
+        <!-- Header -->
+        <header id="game-header">
+            <h1>Simulasi Cathetan Padhinan</h1>
+            <div class="quiz-info">
+                <span id="question-counter">Pitakonan 1 / 10</span>
+                <span id="score-display" style="display:none;">Biji: 0</span>
+            </div>
+        </header>
+
+        <!-- Question Section -->
+        <div id="quiz-area">
+            <!-- Questions injected here -->
+        </div>
+
+        <!-- Navigation Grid -->
+        <div id="game-nav" class="nav-grid"></div>
+
+        <!-- Controls -->
+        <div class="controls" id="game-controls">
+            <!-- Dynamic button -->
+        </div>
+
+        <!-- Result Section -->
+        <div id="result-area" class="results-section">
+            <h2>Ujian Rampung!</h2>
+            <div class="score-circle" id="final-score">0</div>
+            <p class="score-text" id="status-message">Sae Sanget!</p>
+
+            <p style="margin-bottom: 20px; color: var(--secondary-color); font-style: italic; font-size: 0.95rem;">
+                Matur nuwun sampun kersa sinau. Pitakonan bakal beda saben panjenengan main malih.
+            </p>
+
+            <button class="btn" onclick="app.init()">Main Malih</button>
+
+            <div class="review-list" id="review-container">
+                <!-- Review items injected here -->
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <a href="https://www.instagram.com/suuf24/" target="_blank" class="social-icon social-instagram"
+                title="Instagram">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                </svg>
+            </a>
+            <a href="https://github.com/suuf24" target="_blank" class="social-icon social-github" title="GitHub">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                </svg>
+            </a>
+            <a href="https://wa.me/6285103974297" target="_blank" class="social-icon social-whatsapp" title="WhatsApp">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.017-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+                </svg>
+            </a>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Quiz Master Logic
+         * - Pure Vanilla JS
+         * - Random Questions & Options
+         * - No External Dependencies
+         */
+
+        const masterData = [
+            { q: "Cathetan padhinan yaiku ....", a: ["catatan saben dina", "cerita legenda", "dongeng rakyat", "paribasan Jawa"], correct: "catatan saben dina" },
+            { q: "Cathetan padhinan biasane nyritakake ....", a: ["pengalaman saben dina", "cerita khayalan", "sejarah kerajaan", "iklan produk"], correct: "pengalaman saben dina" },
+            { q: "Sing kudu ana ing cathetan padhinan yaiku ....", a: ["tanggal lan kedadeyan", "gambar wae", "lagu", "dialog drama"], correct: "tanggal lan kedadeyan" },
+            { q: "Cathetan padhinan ditulis kanthi urutan ....", a: ["kronologis", "acak", "mundur", "bebas tanpa urutan"], correct: "kronologis" },
+            { q: "Sudut pandang sing asring digunakake ing cathetan padhinan yaiku ....", a: ["aku/kula", "dheweke", "kowe", "para siswa"], correct: "aku/kula" },
+            { q: "Tujuan nulis cathetan padhinan yaiku ....", a: ["nyathet pengalaman", "adol barang", "ngumumake lomba", "nggawe iklan"], correct: "nyathet pengalaman" },
+            { q: "Basa sing digunakake ing cathetan padhinan biasane ....", a: ["sederhana lan jelas", "angel lan rumit", "kode rahasia", "tanpa aturan"], correct: "sederhana lan jelas" },
+            { q: "Bagian awal cathetan padhinan biasane isi ....", a: ["tanggal lan dina", "penutup", "kesimpulan", "daftar pustaka"], correct: "tanggal lan dina" },
+            { q: "Cathetan padhinan pribadi yaiku ....", a: ["nyritakake pengalaman pribadi", "cerita rakyat", "legenda kuno", "dongeng fabel"], correct: "nyritakake pengalaman pribadi" },
+            { q: "Cathetan padhinan perjalanan biasane isi ....", a: ["pengalaman lelungan", "rumus matematika", "aturan olahraga", "iklan wisata"], correct: "pengalaman lelungan" },
+            { q: "Panutup cathetan padhinan biasane isi ....", a: ["kesan lan harapan", "judul buku", "harga barang", "soal ujian"], correct: "kesan lan harapan" },
+            { q: "Cathetan padhinan kalebu jenis tulisan ....", a: ["narasi", "eksposisi ilmiah", "persuasi iklan", "teks prosedur"], correct: "narasi" },
+            { q: "Nalika nulis cathetan padhinan kudu ....", a: ["jujur karo pengalaman", "ngarang bebas tanpa fakta", "nyalin buku", "tanpa tanggal"], correct: "jujur karo pengalaman" },
+            { q: "Cathetan padhinan kegiatan fokus marang ....", a: ["aktivitas saben dina", "dongeng legenda", "cerita wayang", "parikan"], correct: "aktivitas saben dina" },
+            { q: "Tulisan cathetan padhinan biasane nggunakake wektu ....", a: ["kepungkur (wis kelakon)", "masa depan wae", "tanpa wektu", "acak"], correct: "kepungkur (wis kelakon)" },
+            { q: "Conto ukara sing cocog kanggo cathetan padhinan yaiku ....", a: ["Dina iki aku sinau basa Jawa", "Adol sepatu murah", "Iki iklan anyar", "Tuku saiki diskon"], correct: "Dina iki aku sinau basa Jawa" },
+            { q: "Isi cathetan padhinan kudu ....", a: ["runtut lan jelas", "acak lan bingung", "tanpa isi", "mung gambar"], correct: "runtut lan jelas" },
+            { q: "Fungsi cathetan padhinan salah sijine yaiku ....", a: ["nyimpen kenangan", "ngitung angka", "nggambar teknik", "nggawe musik"], correct: "nyimpen kenangan" },
+            { q: "Wong sing nulis cathetan padhinan diarani ....", a: ["penulis", "penonton", "pembaca", "penjual"], correct: "penulis" },
+            { q: "Cathetan padhinan refleksi biasane isi ....", a: ["renungan pengalaman", "aturan lomba", "cerita legenda", "daftar harga"], correct: "renungan pengalaman" },
+            { q: "Sinta nulis cathetan padhinan nanging ora ana tanggal. Apa sing kudu ditambah supaya luwih bener?", a: ["nambah tanggal lan dina", "nambah gambar akeh", "ngganti dadi dongeng", "ngilangke isi crita"], correct: "nambah tanggal lan dina" },
+            { q: "Budi nulis pengalaman nanging urutane acak. Supaya dadi cathetan padhinan sing apik kudu ....", a: ["diurutake kronologis", "ditulis mundur", "diacak maneh", "digawe dialog drama"], correct: "diurutake kronologis" },
+            { q: "Ana bocah nulis: 'Sesuk aku arep dolan.' Apa ukara iki wis cocog kanggo cathetan padhinan?", a: ["durung, kudu pengalaman sing wis kelakon", "wis cocog kabeh", "kudu nganggo basa Inggris", "kudu dadi puisi"], correct: "durung, kudu pengalaman sing wis kelakon" },
+            { q: "Yen cathetan padhinan kebak cerita khayalan naga lan sihir, apa sing kudu dibenerake?", a: ["ditulis pengalaman nyata", "ditambah monster maneh", "digawe komik", "diilangi tanggal"], correct: "ditulis pengalaman nyata" },
+            { q: "Rina pengin cathetan padhinan gampang diwaca kanca-kanca. Basa sing paling apik yaiku ....", a: ["sederhana lan jelas", "rumit lan angel", "kode rahasia", "singkat tanpa isi"], correct: "sederhana lan jelas" },
+            { q: "Yen ana loro kegiatan ing dina sing padha, cara paling apik nulis ing cathetan padhinan yaiku ....", a: ["miturut urutan wektu", "dipilih siji wae", "diacak bebas", "ditulis saka akhir"], correct: "miturut urutan wektu" },
+            { q: "Tono nulis kesan ing akhir cathetan: 'Aku seneng amarga bisa sinau anyar.' Bagian iki diarani ....", a: ["panutup", "judul", "pambuka", "daftar isi"], correct: "panutup" },
+            { q: "Supaya cathetan padhinan luwih migunani kanggo masa depan, bocah kudu ....", a: ["nulis kanthi jujur lan rinci", "ngarang bebas", "mung nulis judul", "ngilangi tanggal"], correct: "nulis kanthi jujur lan rinci" },
+            { q: "Dina iki Andi sinau lan dolanan. Yen arep nggawe refleksi, apa sing bisa ditambah?", a: ["apa pelajaran sing didapat", "harga barang", "iklan sekolah", "daftar menu"], correct: "apa pelajaran sing didapat" },
+            { q: "Nalika maca cathetan padhinan kanca, apa sing bisa disinaoni?", a: ["pengalaman lan pelajaran saka kegiatane", "rumus matematika wae", "iklan produk", "daftar belanja"], correct: "pengalaman lan pelajaran saka kegiatane" },
+            { q: "Judhul nang cathetan padhinan gunane kanggo ....", a: ["nerangno isi crito", "ngitung angka", "gawe iklan", "nggambar tokoh wae"], correct: "nerangno isi crito" },
+            { q: "Tanggal nang cathetan padhinan iku nuduhno ....", a: ["wektu kedadeyan", "jeneng kancane", "warna buku", "jumlah kaca"], correct: "wektu kedadeyan" },
+            { q: "Cathetan padhinan biasane nganggo tembung ....", a: ["aku utawa awak dewe", "kowe kabeh", "dheweke kabeh", "wong pasar"], correct: "aku utawa awak dewe" },
+            { q: "Isi cathetan padhinan kudune ....", a: ["jujur lan nyata", "ngarang bebas tok", "tanpo isi", "mung gambar tok"], correct: "jujur lan nyata" },
+            { q: "Pambuka nang cathetan padhinan biasane isi ....", a: ["kegiatan awal dino", "kesimpulan akhir", "harga barang", "dialog sandiwara"], correct: "kegiatan awal dino" },
+            { q: "Supoyo enak diwoco, cathetan padhinan kudu ....", a: ["rapi lan runtut", "acak sak karepe", "tanpo titik koma", "mung simbol"], correct: "rapi lan runtut" },
+            { q: "Cathetan padhinan iku termasuk tulisan ....", a: ["crito pengalaman", "iklan jualan", "teks aturan", "rumus matematika"], correct: "crito pengalaman" },
+            { q: "Boso sing cocok kanggo cathetan padhinan yaiku ....", a: ["gampang dingerteni", "angel pol", "kode rahasia", "bahasa simbol"], correct: "gampang dingerteni" },
+            { q: "Nulis kegiatan sekolah nang cathetan padhinan iku termasuk ....", a: ["cathetan kegiatan", "dongeng rakyat", "legenda lawas", "parikan lucu"], correct: "cathetan kegiatan" },
+            { q: "Cathetan padhinan pribadi biasane isi ....", a: ["perasaan lan pengalaman dewe", "aturan lomba", "daftar blonjo", "iklan TV"], correct: "perasaan lan pengalaman dewe" },
+            { q: "Bagian penutup cathetan padhinan biasane ana ....", a: ["kesan lan harapan", "judul anyar", "gambar kartun", "soal ulangan"], correct: "kesan lan harapan" },
+            { q: "Urutan wektu nang cathetan padhinan disebut ....", a: ["kronologis", "acak", "sak karepe", "mundur wae"], correct: "kronologis" },
+            { q: "Cathetan padhinan iso bantu bocah kanggo ....", a: ["eling pengalaman", "cepet lali", "ora gelem maca", "bingung sinau"], correct: "eling pengalaman" },
+            { q: "Ukoro 'Dino iki aku dolan karo konco' iku contoh ....", a: ["isi cathetan padhinan", "iklan produk", "judul buku", "teks aturan"], correct: "isi cathetan padhinan" },
+            { q: "Yen critone ora runtut, sing kudu dilakoni yaiku ....", a: ["diurutno maneh", "dibuang kabeh", "diganti dongeng", "digawe lagu"], correct: "diurutno maneh" },
+            { q: "Nulis cathetan padhinan saben dino iso nggawe bocah ....", a: ["latihan nulis", "cepet kesel", "ora seneng sinau", "ngantuk terus"], correct: "latihan nulis" },
+            { q: "Isi utama nang cathetan padhinan yaiku ....", a: ["crito kegiatan utama", "judul tok", "tanggal tok", "gambar kosong"], correct: "crito kegiatan utama" },
+            { q: "Cathetan padhinan perjalanan biasane nyritakno ....", a: ["pengalaman lungo-lungo", "aturan sekolah", "rumus IPA", "daftar nilai"], correct: "pengalaman lungo-lungo" },
+            { q: "Tembung wektu nang cathetan padhinan contone ....", a: ["esuk, awan, sore", "abang, biru, ijo", "cepet, alon", "panas, adem"], correct: "esuk, awan, sore" },
+            { q: "Cathetan padhinan sing apik biasane nduweni ....", a: ["struktur lengkap", "tanpo urutan", "tanpo isi", "mung gambar"], correct: "struktur lengkap" },
+            { q: "Cathetan padhinan biasane ditulis kapan?", a: ["sawise kegiatan kelakon", "sak durunge turu wae", "mung pas liburan", "mung pas sekolah"], correct: "sawise kegiatan kelakon" },
+            { q: "Ukara sing cocok kanggo awal cathetan padhinan yaiku ....", a: ["Dino iki aku tangi esuk", "Adol sepatu murah", "Diskon gedhe dina iki", "Iki pengumuman lomba"], correct: "Dino iki aku tangi esuk" },
+            { q: "Nulis cathetan padhinan kudu nganggo basa sing ....", a: ["jelas lan gampang", "ngelantur", "angel dimangerteni", "kode rahasia"], correct: "jelas lan gampang" },
+            { q: "Sing dadi fokus utama cathetan padhinan yaiku ....", a: ["pengalaman saben dino", "cerita legenda", "dongeng khayalan", "iklan barang"], correct: "pengalaman saben dino" },
+            { q: "Yen nulis kegiatan saka esuk nganti sore kudu ....", a: ["urut wektu kedadeyan", "diacak sak karepe", "diwiwiti saka akhir", "dipilih siji tok"], correct: "urut wektu kedadeyan" },
+            { q: "Cathetan padhinan iso dadi cara kanggo ....", a: ["ngelingi kenangan", "ngilangke cerita", "adol produk", "gawe pengumuman"], correct: "ngelingi kenangan" },
+            { q: "Bagian tengah cathetan padhinan biasane isi ....", a: ["kegiatan utama", "judul", "tanggal wae", "gambar kosong"], correct: "kegiatan utama" },
+            { q: "Ukara sing nuduhno perasaan nang cathetan padhinan contone ....", a: ["Aku seneng banget dina iki", "Tuku saiki murah", "Harga spesial", "Diskon akeh"], correct: "Aku seneng banget dina iki" },
+            { q: "Cathetan padhinan sing apik biasane ora ....", a: ["ngarang sembarangan", "ditulis rapi", "ana tanggal", "runtut"], correct: "ngarang sembarangan" },
+            { q: "Yen pengin cathetan padhinan luwih lengkap kudu nambah ....", a: ["detail kegiatan", "iklan produk", "rumus matematika", "kode rahasia"], correct: "detail kegiatan" },
+            { q: "Tembung 'aku' nang cathetan padhinan nuduhno ....", a: ["penulis crito", "pembaca", "penonton", "guru sekolah"], correct: "penulis crito" },
+            { q: "Cathetan padhinan iso mbantu bocah kanggo ....", a: ["latihan mikir lan nulis", "ora sinau", "cepet bosen", "lali kegiatan"], correct: "latihan mikir lan nulis" },
+            { q: "Tulisan cathetan padhinan biasane nganggo wektu ....", a: ["kepungkur", "masa depan wae", "tanpo wektu", "acak"], correct: "kepungkur" },
+            { q: "Conto kegiatan sing iso ditulis nang cathetan padhinan yaiku ....", a: ["sinau lan dolanan", "ngitung rumus", "nonton iklan", "jualan online"], correct: "sinau lan dolanan" },
+            { q: "Supoyo cathetan padhinan gampang diwoco kudu ....", a: ["paragraf rapi", "tanpo spasi", "huruf dicampur", "simbol kabeh"], correct: "paragraf rapi" },
+            { q: "Cathetan padhinan pribadi biasane luwih fokus marang ....", a: ["pengalaman dewe", "cerita wong liya", "iklan TV", "aturan lomba"], correct: "pengalaman dewe" },
+            { q: "Nalika nutup cathetan padhinan, penulis iso nulis ....", a: ["kesan lan harapan", "judul anyar", "harga barang", "soal latihan"], correct: "kesan lan harapan" },
+            { q: "Ukara wektu kaya 'esuk mau' gunane kanggo ....", a: ["nerangno wektu kedadeyan", "nggambar warna", "ngitung angka", "gawe lelucon"], correct: "nerangno wektu kedadeyan" },
+            { q: "Yen cathetan padhinan ana tanggal lan isi runtut, tegese ....", a: ["strukture wis bener", "isih salah kabeh", "kudu diganti dongeng", "tanpo aturan"], correct: "strukture wis bener" },
+            { q: "Cathetan padhinan beda karo dongeng amarga ....", a: ["adhedhasar pengalaman nyata", "isi naga lan sihir", "cerita khayalan kabeh", "tanpo wektu"], correct: "adhedhasar pengalaman nyata" },
+            { q: "Cathetan padhinan biasane ditulis nganggo sudut pandang ....", a: ["wong kapisan (aku)", "wong kapindho (kowe)", "wong katelu (dheweke)", "narator bebas"], correct: "wong kapisan (aku)" },
+            { q: "Ukara sing cocok dadi pambuka cathetan padhinan yaiku ....", a: ["Dino Senin iki aku sekolah", "Iki dongeng naga", "Diskon gedhe dina iki", "Pengumuman lomba bal-balan"], correct: "Dino Senin iki aku sekolah" },
+            { q: "Supoyo cathetan padhinan runtut, penulis kudu nulis adhedhasar ....", a: ["urutan wektu", "warna favorit", "jeneng kanca", "jumlah paragraf"], correct: "urutan wektu" },
+            { q: "Bagian sing nerangno kegiatan paling akeh nang cathetan padhinan yaiku ....", a: ["isi utama", "judul", "tanggal", "catetan kaki"], correct: "isi utama" },
+            { q: "Cathetan padhinan sing apik biasane nduweni basa ....", a: ["gampang lan jelas", "ngelantur", "angel pol", "kode rahasia"], correct: "gampang lan jelas" },
+            { q: "Tulisan 'Aku krasa seneng awit dolan bareng konco' nuduhno ....", a: ["perasaan penulis", "harga barang", "aturan sekolah", "jadwal pelajaran"], correct: "perasaan penulis" },
+            { q: "Tanggal lan dina gunane kanggo ....", a: ["ngetokno wektu kedadeyan", "nghias tulisan", "nambah gambar", "ngurangi isi"], correct: "ngetokno wektu kedadeyan" },
+            { q: "Cathetan padhinan iso ditulis saben ....", a: ["dino", "taun wae", "liburan wae", "minggu pisan"], correct: "dino" },
+            { q: "Ukara wektu kaya 'sore mau' kalebu ....", a: ["penanda wektu", "judul", "penutup", "tokoh crito"], correct: "penanda wektu" },
+            { q: "Cathetan padhinan pribadi biasane nyritakno ....", a: ["kegiatan lan pengalaman dewe", "cerita rakyat", "dongeng legenda", "iklan produk"], correct: "kegiatan lan pengalaman dewe" },
+            { q: "Supoyo ora bingung maca, tulisan kudu ....", a: ["diparagraf rapi", "tanpo spasi", "huruf dicampur", "acak sak karepe"], correct: "diparagraf rapi" },
+            { q: "Nulis cathetan padhinan iso dadi latihan ....", a: ["nulis lan mikir runtut", "ngitung cepet", "nggambar teknik", "main musik"], correct: "nulis lan mikir runtut" },
+            { q: "Tulisan sing mung isi khayalan tanpa pengalaman nyata dudu ....", a: ["cathetan padhinan", "narasi pengalaman", "diary", "catetan harian"], correct: "cathetan padhinan" },
+            { q: "Ukara 'sawise mulih sekolah aku mangan' nuduhno ....", a: ["urutan kegiatan", "warna", "harga", "jumlah barang"], correct: "urutan kegiatan" },
+            { q: "Panutup nang cathetan padhinan biasane isi ....", a: ["kesan akhir", "judul anyar", "rumus matematika", "daftar nilai"], correct: "kesan akhir" },
+            { q: "Basa Jawa Timuran nang cathetan padhinan tetep kudu ....", a: ["sopan lan jelas", "ngelantur bebas", "campur kode", "tanpo arti"], correct: "sopan lan jelas" },
+            { q: "Cathetan padhinan perjalanan biasane nyritakno ....", a: ["pengalaman lungo", "aturan kelas", "rumus IPA", "daftar tugas"], correct: "pengalaman lungo" },
+            { q: "Yen ana akeh kegiatan, cara paling apik nulis yaiku ....", a: ["siji-siji miturut wektu", "milih sak karepe", "ngacak kabeh", "ditulis saka akhir"], correct: "siji-siji miturut wektu" },
+            { q: "Tulisan sing ana tanggal, isi runtut, lan penutup tegese ....", a: ["strukture lengkap", "isih kurang", "dudu cathetan", "mung coretan"], correct: "strukture lengkap" },
+            { q: "Cathetan padhinan iso dadi kenangan amarga ....", a: ["nyimpen cerita saben dino", "isi angka kabeh", "mung gambar", "tanpo tulisan"], correct: "nyimpen cerita saben dino" }
+        ];
+
+        class QuizApp {
+            constructor() {
+                this.dataset = [];
+                this.currentQuestionIndex = 0;
+                this.userAnswers = {}; // Map: { questionIndex: selectedOptionString }
+
+                // DOM Elements
+                this.quizArea = document.getElementById('quiz-area');
+                this.controls = document.getElementById('game-controls');
+                this.counter = document.getElementById('question-counter');
+                this.resultArea = document.getElementById('result-area');
+                this.header = document.getElementById('game-header');
+
+                this.init();
+            }
+
+            // --- Initialization Logic ---
+            init() {
+                // Reset State
+                this.currentQuestionIndex = 0;
+                this.userAnswers = {};
+                this.dataset = this.randomizeQuestions(masterData, 10);
+
+                // UI Reset
+                this.resultArea.style.display = 'none';
+                this.header.style.display = 'block';
+                this.quizArea.style.display = 'block';
+                this.controls.style.display = 'flex';
+                document.getElementById('game-nav').style.display = 'grid';
+
+                this.renderNavGrid();
+                this.renderQuestion();
+            }
+
+            // Select N random questions and shuffle their options
+            randomizeQuestions(sourceData, count) {
+                let shuffled = [...sourceData].sort(() => 0.5 - Math.random());
+                let selected = shuffled.slice(0, count);
+
+                return selected.map(item => {
+                    const options = [...item.a];
+                    for (let i = options.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [options[i], options[j]] = [options[j], options[i]];
+                    }
+
+                    return {
+                        question: item.q,
+                        options: options,
+                        correct: item.correct
+                    };
+                });
+            }
+
+            // --- Rendering Logic ---
+            renderQuestion() {
+                const qData = this.dataset[this.currentQuestionIndex];
+
+                // Update Counter
+                this.counter.textContent = `Pitakonan ${this.currentQuestionIndex + 1} / ${this.dataset.length}`;
+
+                // Build HTML for Question Card
+                this.quizArea.innerHTML = `
+                    <div class="question-card active">
+                        <div class="question-text">${qData.question}</div>
+                        <div class="options-grid">
+                            ${qData.options.map((opt, idx) => `
+                                <button class="option-btn" onclick="app.selectOption(${idx})" id="opt-${idx}">
+                                    ${String.fromCharCode(65 + idx)}. ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+
+                this.updateNavGrid();
+                this.renderControls();
+
+                // Restore selection if already answered
+                const savedAns = this.userAnswers[this.currentQuestionIndex];
+                if (savedAns) {
+                    const savedIdx = qData.options.indexOf(savedAns);
+                    if (savedIdx !== -1) {
+                        this.highlightOption(savedIdx);
+                    }
+                }
+            }
+
+            renderControls() {
+                const isLast = this.currentQuestionIndex === this.dataset.length - 1;
+                const answered = this.userAnswers[this.currentQuestionIndex] !== undefined;
+
+                this.controls.innerHTML = `
+                    <button class="btn" id="next-btn" onclick="app.nextQuestion()">
+                        ${isLast ? 'Rampung' : (answered ? 'Lanjut' : 'Liwati')} 
+                    </button>
+                `;
+            }
+
+            // --- Interaction Logic ---
+            selectOption(idx) {
+                const val = this.dataset[this.currentQuestionIndex].options[idx];
+                this.userAnswers[this.currentQuestionIndex] = val;
+                this.highlightOption(idx);
+                this.updateNavGrid();
+                this.renderControls();
+            }
+
+            highlightOption(idx) {
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons.forEach(btn => btn.classList.remove('selected'));
+
+                const selectedBtn = document.getElementById(`opt-${idx}`);
+                if (selectedBtn) {
+                    selectedBtn.classList.add('selected');
+                }
+            }
+
+            nextQuestion() {
+                if (this.currentQuestionIndex < this.dataset.length - 1) {
+                    this.currentQuestionIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.showResults();
+                }
+            }
+
+            // --- Navigation Grid Logic ---
+            renderNavGrid() {
+                const navContainer = document.getElementById('game-nav');
+                navContainer.innerHTML = '';
+
+                this.dataset.forEach((_, index) => {
+                    const box = document.createElement('div');
+                    box.className = 'nav-box';
+                    box.textContent = index + 1;
+                    box.onclick = () => app.jumpToQuestion(index);
+                    box.id = `nav-box-${index}`;
+                    navContainer.appendChild(box);
+                });
+            }
+
+            updateNavGrid() {
+                this.dataset.forEach((_, index) => {
+                    const box = document.getElementById(`nav-box-${index}`);
+                    if (!box) return;
+
+                    box.className = 'nav-box';
+                    if (this.userAnswers[index] !== undefined) {
+                        box.classList.add('answered');
+                    }
+                    if (index === this.currentQuestionIndex) {
+                        box.classList.add('active');
+                    }
+                });
+            }
+
+            jumpToQuestion(index) {
+                this.currentQuestionIndex = index;
+                this.renderQuestion();
+            }
+
+            // --- Scoring & Results ---
+            showResults() {
+                let score = 0;
+                let reviewHTML = '';
+
+                this.dataset.forEach((q, idx) => {
+                    const userAns = this.userAnswers[idx];
+                    const isCorrect = userAns === q.correct;
+                    if (isCorrect) score++;
+
+                    reviewHTML += `
+                        <div class="review-item ${isCorrect ? 'correct' : 'wrong'}">
+                            <div class="review-q">${idx + 1}. ${q.question}</div>
+                            <div class="review-ans">
+                                Jawaban panjenengan: <span class="${isCorrect ? 'text-correct' : 'text-wrong'}">${userAns || '-'}</span>
+                                ${!isCorrect ? `<br>Jawaban leres: <span class="text-correct">${q.correct}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                this.header.style.display = 'none';
+                this.quizArea.style.display = 'none';
+                this.controls.style.display = 'none';
+                document.getElementById('game-nav').style.display = 'none';
+                this.resultArea.style.display = 'block';
+
+                document.getElementById('final-score').textContent = `${score}/${this.dataset.length}`;
+                document.getElementById('review-container').innerHTML = reviewHTML;
+
+                const percentage = (score / this.dataset.length) * 100;
+                let msg = "";
+                if (percentage === 100) msg = "Sempurna! Panjenengan Wasis!";
+                else if (percentage >= 80) msg = "Sae Sanget! Meh Sempurna.";
+                else if (percentage >= 50) msg = "Lumayan, cobi malih inggih!";
+                else msg = "Ampun nyerah, sinau malih!";
+                document.getElementById('status-message').textContent = msg;
+            }
+        }
+
+        const app = new QuizApp();
+
+    </script>
+</body>
+
+</html>
